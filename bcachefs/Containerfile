@@ -69,6 +69,8 @@ EOF
 # dkms signs module via /lib/modules/6.18.5-200.fc43.aarch64/build/scripts/sign-file , provided by kernel-devel
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked <<EOF
 set -xeuo pipefail
+dnf install -y dkms
+printf 'BUILD_EXCLUSIVE_KERNEL="^%s$"\n' "$(cat /kernel-version.txt)" > /etc/dkms/bcachefs.conf
 dnf install -y dkms-bcachefs bcachefs-tools
 # `bcachefs version` throws error so get it from rpm instead
 rpm -q --queryformat '%{VERSION}' bcachefs-tools | tee /bcachefs-version.txt
